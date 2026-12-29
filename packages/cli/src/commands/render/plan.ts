@@ -77,6 +77,7 @@ export interface RenderCommandArgs {
   quality?: string;
   skill?: string;
   format?: string;
+  opaque?: boolean;
   "gif-loop"?: string;
   "hls-segment-seconds"?: string;
   "video-frame-format"?: string;
@@ -141,6 +142,7 @@ export interface RenderPlan {
   /** Catalog items installed in this project, and those the entry reaches. */
   catalogUsage: CatalogUsage;
   format: RenderFormat;
+  opaque: boolean;
   gifLoop?: number;
   gifFpsCapped: boolean;
   /** HLS target segment length in seconds; only set for `format: "hls"`. */
@@ -683,6 +685,7 @@ export function createRenderPlan(args: RenderCommandArgs, now = new Date()): Ren
     hdrMode: args.sdr ? "force-sdr" : args.hdr ? "force-hdr" : "auto",
     pageSideCompositing: args["page-side-compositing"] !== false,
     experimentalFastCapture: args["experimental-fast-capture"] === true,
+    opaque: args.opaque === true,
     variablesArg: args.variables,
     variablesFileArg: args["variables-file"],
     strictVariables: args["strict-variables"] ?? false,
