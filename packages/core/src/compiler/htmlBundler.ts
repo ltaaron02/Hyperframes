@@ -166,6 +166,11 @@ function readAllowed(filePath: string): boolean {
   return !isPrivateFileUnder(scope.projectDir, filePath, isPrivate);
 }
 
+function studioMayProbe(filePath: string): boolean {
+  const scope = bundleReads.getStore();
+  return scope?.privateFiles !== "studio" || readAllowed(filePath);
+}
+
 function safeReadFile(filePath: string): string | null {
   noteRead(filePath);
   if (!readAllowed(filePath) || !existsSync(filePath)) return null;
@@ -1423,8 +1428,9 @@ async function bundleProject(projectDir: string, options?: BundleOptions): Promi
       const resolved = resolveProjectPath(path);
       if (!resolved) return false;
       noteRead(resolved);
+      if (!studioMayProbe(resolved)) return false;
       const found = existingInAnyUnicodeForm(projectDir, resolved);
-      return found !== null && isSafeProjectPath(found);
+      return found !== null && isSafeProjectPath(found) && studioMayProbe(found);
     },
     flattenInnerRoot: prepareFlattenedInnerRoot,
     tagScenes: options?.sceneParts === true,
